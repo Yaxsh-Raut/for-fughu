@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100713">
+<title>For Fughu ♡</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+ margin:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:#100713;
+ color:white;
+ font-family:'Manrope',sans-serif;
+}
+
+/* PORTRAIT */
+#portrait,#sky{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+}
+
+#portrait{
+ z-index:0;
+ filter:contrast(1.22) brightness(1.13);
+}
+
+#sky{
+ z-index:1;
+ pointer-events:none;
+}
+
+.vignette{
+ position:fixed;
+ inset:0;
+ z-index:2;
+ pointer-events:none;
+ background:radial-gradient(ellipse,transparent 35%,#10071366 100%);
+}
+
+/* CALIBRATION TOAST */
+#toast{
+ position:fixed;
+ z-index:50;
+ left:50%;
+ bottom:25px;
+ transform:translateX(-50%);
+ width:min(90%,520px);
+ max-height:45vh;
+ overflow-y:auto;
+ padding:16px 20px;
+ border:1px solid #ffb5d5;
+ border-radius:16px;
+ background:rgba(35,12,30,.96);
+ color:#ffeaf3;
+ font:13px/1.7 'Manrope',sans-serif;
+ text-align:center;
+ box-shadow:0 10px 35px #0009;
+ backdrop-filter:blur(15px);
+}
+
+#toast[hidden]{display:none}
+
+#toast pre{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ text-align:left;
+ font-size:11px;
+ color:#ffd0e4;
+}
+
+/* MAIN INTERFACE */
+.interface{
+ position:fixed;
+ inset:0;
+ z-index:3;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ text-align:center;
+ pointer-events:none;
+}
+
+/* SMALL TITLE AT TOP */
+.top{
+ position:absolute;
+ top:18px;
+ left:0;
+ right:0;
+ width:100%;
+ padding:0 12px;
+ pointer-events:auto;
+}
+
+.eyebrow{
+ font-size:9px;
+ letter-spacing:3px;
+ color:#ffd0e4;
+ text-transform:uppercase;
+}
+
+.heading{
+ font-family:'Great Vibes',cursive;
+ font-size:clamp(34px,5vw,46px);
+ font-weight:400;
+ line-height:1.1;
+ margin:5px 0 0;
+ color:#fff0f6;
+ text-shadow:0 0 15px #ff76b9,0 0 30px #ff76b966;
+}
+
+.subtitle{
+ font-family:'Cormorant Garamond',serif;
+ font-size:15px;
+ letter-spacing:2px;
+ color:#ffd0e4;
+ margin-top:2px;
+}
+
+/* BOTTOM BUTTONS ONLY */
+.bottom{
+ position:absolute;
+ bottom:24px;
+ left:0;
+ right:0;
+ width:100%;
+ max-width:650px;
+ margin:auto;
+ padding:0 12px;
+ pointer-events:auto;
+}
+
+.buttons{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:12px;
+}
+
+.btn{
+ border:1px solid #ffb4d4aa;
+ border-radius:30px;
+ padding:13px 20px;
+ color:#ffeaf3;
+ background:#321426cc;
+ font:600 11px 'Manrope',sans-serif;
+ letter-spacing:1px;
+ cursor:pointer;
+ backdrop-filter:blur(12px);
+ transition:.3s;
+}
+
+.btn:hover{
+ transform:translateY(-3px);
+ background:#a83c70;
+ box-shadow:0 0 25px #ff75b977;
+}
+
+.primary{
+ background:linear-gradient(120deg,#a83c70,#71345e);
+ animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+ to{box-shadow:0 0 24px #ff72b9aa}
+}
+
+/* FLOATING HEARTS */
+.heart{
+ position:fixed;
+ z-index:7;
+ pointer-events:none;
+ color:#ff91c2;
+ text-shadow:0 0 15px #ff4d9b;
+ animation:floatHeart 3.5s ease-out forwards;
+}
+
+@keyframes floatHeart{
+ 0%{
+  opacity:0;
+  transform:translate(-50%,10px) scale(.3);
+ }
+ 15%{opacity:1}
+ 100%{
+  opacity:0;
+  transform:translate(calc(-50% + var(--drift)),-260px) scale(1.7) rotate(25deg);
+ }
+}
+
+/* SPARKLES */
+.sparkle{
+ position:fixed;
+ z-index:9;
+ pointer-events:none;
+ color:#ffe2ef;
+ animation:sparkle 1.7s ease-out forwards;
+}
+
+@keyframes sparkle{
+ 0%{opacity:0;transform:scale(.2)}
+ 20%{opacity:1}
+ 100%{opacity:0;transform:translateY(-100px) scale(1.6) rotate(90deg)}
+}
+
+/* SECRET LETTER */
+.modal{
+ position:fixed;
+ inset:0;
+ z-index:10;
+ display:none;
+ place-items:center;
+ padding:20px;
+ background:#09030bdd;
+ backdrop-filter:blur(14px);
+}
+
+.modal.show{display:grid}
+
+.letter{
+ width:min(530px,100%);
+ padding:35px 25px;
+ border:1px solid #ffb5d5;
+ border-radius:25px;
+ background:linear-gradient(145deg,#481d3b,#190b20);
+ box-shadow:0 20px 90px #000;
+ text-align:center;
+ opacity:0;
+ transform:translateY(35px) scale(.75);
+ position:relative;
+ overflow:hidden;
+}
+
+.modal.show .letter{
+ animation:letterOpen .8s cubic-bezier(.18,.85,.25,1.2) forwards;
+}
+
+@keyframes letterOpen{
+ to{
+  opacity:1;
+  transform:translateY(0) scale(1);
+ }
+}
+
+.letter h2{
+ font:50px 'Great Vibes',cursive;
+ color:#ffe0ed;
+ margin:10px 0;
+ text-shadow:0 0 20px #ff77b7;
+}
+
+.letter p{
+ font:19px/1.65 'Cormorant Garamond',serif;
+ color:#ffedf4;
+}
+
+.tiny{
+ font-size:10px;
+ letter-spacing:3px;
+ color:#ffb9d5;
+}
+
+.close{margin-top:10px}
+
+/* MUSIC INTRO */
+#musicIntro{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ background:radial-gradient(circle,#54213f,#100713);
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ padding:20px;
+ transition:opacity .9s,visibility .9s;
+}
+
+#musicIntro.hide{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+}
+
+#musicIntro h2{
+ font:55px 'Great Vibes',cursive;
+ color:#ffe0ed;
+ margin:12px 0;
+ text-shadow:0 0 25px #ff76b9;
+}
+
+#musicIntro p{
+ font-family:'Cormorant Garamond',serif;
+ font-size:21px;
+ color:#ffd0e4;
+}
+
+.intro-heart{
+ font-size:70px;
+ color:#ff91c2;
+ animation:heartbeat 1s infinite;
+}
+
+@keyframes heartbeat{
+ 50%{transform:scale(1.25)}
+}
+
+#enterButton{
+ padding:14px 30px;
+ border-radius:30px;
+ border:1px solid pink;
+ background:linear-gradient(120deg,#a83c70,#71345e);
+ color:white;
+ cursor:pointer;
+ font:600 12px Manrope,sans-serif;
+ letter-spacing:2px;
+ box-shadow:0 0 25px #ff75b977;
+}
+
+#enterButton:disabled{
+ opacity:.7;
+ cursor:wait;
+}
+
+#musicError{
+ font-size:12px;
+ color:#ffd0e4;
+ margin-top:12px;
+}
+
+/* MOBILE */
+@media(max-width:600px){
+ .top{top:14px}
+
+ .eyebrow{
+  font-size:8px;
+  letter-spacing:2.5px;
+ }
+
+ .heading{
+  font-size:36px;
+  margin-top:4px;
+ }
+
+ .subtitle{
+  font-size:13px;
+ }
+
+ .bottom{
+  bottom:18px;
+ }
+
+ .btn{
+  padding:12px 15px;
+  font-size:10px;
+ }
+
+ .letter h2{font-size:45px}
+
+ #musicIntro h2{font-size:48px}
+
+ #toast{
+  bottom:12px;
+  font-size:12px;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="portrait"></canvas>
+<canvas id="sky"></canvas>
+<div class="vignette"></div>
+
+<div id="toast" hidden></div>
+
+<!-- MAIN WEBSITE -->
+<div class="interface">
+
+ <header class="top">
+  <div class="eyebrow">A little universe made just for you</div>
+  <h1 class="heading">For Fughu ♡</h1>
+  <div class="subtitle">You make my world beautiful</div>
+ </header>
+
+ <!-- NO TEXT BELOW THE IMAGE -->
+ <footer class="bottom">
+  <div class="buttons">
+   <button class="btn primary" id="openLetter">
+    💌 Open My Secret Letter
+   </button>
+
+   <button class="btn" id="heartButton">
+    ♡ Send Lots Of Love
+   </button>
+  </div>
+ </footer>
+
+</div>
+
+<!-- SECRET LETTER -->
+<div class="modal" id="letterModal">
+ <div class="letter">
+
+  <div class="tiny">✦ A LITTLE NOTE FROM MY HEART ✦</div>
+
+  <h2>Dear Fughu...</h2>
+
+  <p>
+   Some people make ordinary moments feel magical.
+   You are that person.
+  </p>
+
+  <p>
+   I may not always have the perfect words,
+   but I hope you always know how special you are
+   and how much happiness you bring into my world.
+  </p>
+
+  <p>
+   Every little star in this universe reminds me of you.
+   You deserve all the happiness in the world. ♡
+  </p>
+
+  <div class="tiny">LOVE YOU SO, SO MUCH ❤️</div>
+
+  <button class="btn primary close" id="closeLetter">
+   Close With A Hug ♡
+  </button>
+
+ </div>
+</div>
+
+<!-- MUSIC -->
+<audio id="bgMusic" src="love-song.mp3" loop preload="auto"></audio>
+
+<!-- OPENING SCREEN -->
+<div id="musicIntro">
+
+ <div class="intro-heart">♡</div>
+
+ <h2>For Fughu</h2>
+
+ <p>A little song, just for you...</p>
+
+ <button id="enterButton">
+  TAP TO ENTER ♡
+ </button>
+
+ <div id="musicError"></div>
+
+</div>
+
+<!-- ASCII ENGINE -->
+<script>
+window.PORTRAIT_SRC = "shizu.jpeg";
+</script>
+
+<script src="animated-ascii.js"></script>
+
+<script>
+
+/* STAR BACKGROUND */
+const sky=document.getElementById("sky");
+const ctx=sky.getContext("2d");
+
+let stars=[];
+
+function resize(){
+ const d=Math.min(devicePixelRatio||1,2);
+
+ sky.width=innerWidth*d;
+ sky.height=innerHeight*d;
+ sky.style.width=innerWidth+"px";
+ sky.style.height=innerHeight+"px";
+
+ ctx.setTransform(d,0,0,d,0,0);
+
+ stars=Array.from({length:130},()=>({
+  x:Math.random()*innerWidth,
+  y:Math.random()*innerHeight,
+  r:Math.random()*1.5+.3,
+  a:Math.random(),
+  speed:Math.random()*.015+.004
+ }));
+}
+
+function animateStars(){
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+
+ stars.forEach(s=>{
+  s.a+=s.speed;
+
+  if(s.a>1||s.a<0)s.speed*=-1;
+
+  ctx.globalAlpha=Math.max(.1,Math.min(.9,s.a));
+  ctx.fillStyle="#ffe0ed";
+
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ ctx.globalAlpha=1;
+ requestAnimationFrame(animateStars);
+}
+
+resize();
+addEventListener("resize",resize);
+animateStars();
+
+/* HEART EXPLOSION */
+function sendHearts(count=65){
+ const symbols=["♡","♥","💕","💗","💖","ღ"];
+
+ for(let i=0;i<count;i++){
+  const heart=document.createElement("span");
+
+  heart.className="heart";
+  heart.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+
+  heart.style.left=(innerWidth/2+(Math.random()-.5)*260)+"px";
+  heart.style.top=(innerHeight*.65+(Math.random()-.5)*80)+"px";
+  heart.style.fontSize=(16+Math.random()*25)+"px";
+
+  heart.style.setProperty("--drift",((Math.random()-.5)*200)+"px");
+  heart.style.animationDelay=Math.random()*.8+"s";
+
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),4500);
+ }
+}
+
+/* SPARKLE EFFECT */
+function sparkleBurst(count=30){
+ for(let i=0;i<count;i++){
+  const s=document.createElement("span");
+
+  s.className="sparkle";
+  s.textContent=["✦","✧","♡","✨"][Math.floor(Math.random()*4)];
+
+  s.style.left=(innerWidth/2+(Math.random()-.5)*240)+"px";
+  s.style.top=(innerHeight/2+(Math.random()-.5)*160)+"px";
+  s.style.fontSize=(13+Math.random()*20)+"px";
+  s.style.animationDelay=Math.random()*.3+"s";
+
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),2000);
+ }
+}
+
+/* SECRET LETTER */
+const modal=document.getElementById("letterModal");
+
+document.getElementById("openLetter").onclick=()=>{
+ modal.classList.add("show");
+ sparkleBurst(45);
+ sendHearts(25);
+};
+
+document.getElementById("closeLetter").onclick=()=>{
+ modal.classList.remove("show");
+};
+
+modal.addEventListener("click",e=>{
+ if(e.target===modal)modal.classList.remove("show");
+});
+
+addEventListener("keydown",e=>{
+ if(e.key==="Escape")modal.classList.remove("show");
+});
+
+/* SEND LOVE */
+document.getElementById("heartButton").onclick=()=>{
+ sendHearts(65);
+ sparkleBurst(25);
+};
+
+/* TOUCH HEARTS */
+document.addEventListener("pointerdown",e=>{
+ if(e.target.closest("button,.modal,#musicIntro,#toast"))return;
+
+ if(Math.random()>.4){
+  for(let i=0;i<7;i++){
+   const h=document.createElement("span");
+
+   h.className="heart";
+   h.textContent="♡";
+
+   h.style.left=e.clientX+(Math.random()-.5)*70+"px";
+   h.style.top=e.clientY+"px";
+   h.style.fontSize="20px";
+
+   h.style.setProperty("--drift",((Math.random()-.5)*80)+"px");
+
+   document.body.appendChild(h);
+   setTimeout(()=>h.remove(),3500);
+  }
+ }
+});
+
+/* MUSIC START ON ENTER */
+const song=document.getElementById("bgMusic");
+const intro=document.getElementById("musicIntro");
+const enterButton=document.getElementById("enterButton");
+const musicError=document.getElementById("musicError");
+
+enterButton.addEventListener("click",async()=>{
+ enterButton.disabled=true;
+ enterButton.textContent="OPENING YOUR UNIVERSE...";
+
+ try{
+  await song.play();
+
+  intro.classList.add("hide");
+
+  setTimeout(()=>{
+   intro.style.display="none";
+  },1000);
+
+  sparkleBurst(35);
+  sendHearts(35);
+
+ }catch(error){
+  console.error("Music playback error:",error);
+
+  musicError.textContent=
+   "Music file not found or unable to play. Check love-song.mp3";
+
+  enterButton.disabled=false;
+  enterButton.textContent="TAP TO ENTER ♡";
+ }
+});
+
+</script>
+
+</body>
+</html>
